@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Chore Scoreboard</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #10182e;
+    color: #f4f6ff;
+    font-family: Arial, Helvetica, sans-serif;
+    padding-bottom: 12px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  button:focus, input:focus {
+    outline: 4px solid #ffd23f;
+    outline-offset: 2px;
+  }
+  .wrap {
+    height: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 18px 22px 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+  header {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 40px;
+    line-height: 1.05;
+    letter-spacing: 0.2px;
+  }
+  h1 .star { color: #ffd23f; }
+  .goal-chip {
+    background: #1d2a4d;
+    border: 2px solid #33477c;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 20px;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-left: 16px;
+  }
+  .goal-chip b { color: #ffd23f; }
+  main {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    display: -webkit-flex;
+    display: flex;
+  }
+  .kids-col {
+    width: 38%;
+    margin-right: 18px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .chores-col {
+    width: 62%;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .col-label {
+    font-size: 17px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #9db1dd;
+    margin: 0 0 8px 4px;
+  }
+  #kids {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .kid {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #1b2747;
+    color: #f4f6ff;
+    border: 3px solid #2c3d6b;
+    border-radius: 18px;
+    padding: 14px 18px 16px;
+    margin-bottom: 12px;
+  }
+  .kid.selected {
+    border-color: #ffd23f;
+    background: #24335c;
+  }
+  .kid-top {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .kid-name {
+    font-size: 30px;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .crown { color: #ffd23f; margin-right: 8px; }
+  .kid-points {
+    font-size: 38px;
+    font-weight: bold;
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+  .kid-points small {
+    font-size: 16px;
+    color: #9db1dd;
+    font-weight: bold;
+  }
+  .bar {
+    height: 16px;
+    background: #0d1428;
+    border-radius: 999px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #4cc9f0;
+  }
+  .kid-meta {
+    margin-top: 7px;
+    font-size: 16px;
+    color: #b9c7ea;
+  }
+  .goal-done { color: #7bf1a8; font-weight: bold; }
+  .empty {
+    border: 3px dashed #33477c;
+    border-radius: 18px;
+    padding: 28px 22px;
+    text-align: center;
+    color: #b9c7ea;
+    font-size: 21px;
+    line-height: 1.45;
+  }
+  .empty strong { color: #ffffff; display: block; font-size: 26px; margin-bottom: 6px; }
+  #chores {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .chore {
+    float: left;
+    width: 48.5%;
+    margin: 0 1.5% 12px 0;
+    height: 82px;
+    min-height: 78px;
+    background: #ffffff;
+    color: #16213f;
+    border: 3px solid #ffffff;
+    border-radius: 16px;
+    padding: 12px 16px;
+    text-align: left;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+  }
+  .chore:nth-child(even) { margin-right: 0; margin-left: 1.5%; }
+  .chore:active { background: #ffe9a8; }
+  .chore-name {
+    font-size: 23px; font-weight: bold; line-height: 1.2;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .chore-pts {
+    -webkit-flex: none;
+    flex: none;
+    background: #ffd23f;
+    color: #4a3800;
+    font-size: 21px;
+    font-weight: bold;
+    border-radius: 999px;
+    padding: 5px 13px;
+    white-space: nowrap;
+    margin-left: 12px;
+  }
+  .controls {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    -webkit-align-items: center;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .controls button {
+    border: 2px solid #3a4f8a;
+    background: #1d2a4d;
+    color: #f4f6ff;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: bold;
+    min-height: 52px;
+    padding: 10px 18px;
+    margin: 0 10px 8px 0;
+  }
+  .controls button:disabled { opacity: 0.38; cursor: default; }
+  .controls .primary {
+    background: #ffd23f;
+    border-color: #ffd23f;
+    color: #3d2e00;
+  }
+  .controls .danger { border-color: #8a3a4f; }
+  #status {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 180px;
+    font-size: 19px;
+    color: #b9c7ea;
+    margin: 0 0 8px 6px;
+  }
+  #status b { color: #ffffff; }
+  .hint {
+    font-size: 15px;
+    color: #7186b5;
+    margin: 0 4px;
+  }
+  /* Dialog */
+  #overlay {
+    display: none;
+    position: fixed;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(5, 9, 22, 0.82);
+    z-index: 50;
+  }
+  #overlay.open { display: block; }
+  .dialog {
+    background: #1b2747;
+    border: 3px solid #3a4f8a;
+    border-radius: 20px;
+    width: 92%;
+    max-width: 560px;
+    max-height: 92%;
+    overflow-y: auto;
+    margin: 4% auto 0;
+    padding: 26px 28px;
+  }
+  .dialog h2 { margin: 0 0 6px; font-size: 30px; }
+  .dialog p { color: #b9c7ea; font-size: 18px; line-height: 1.45; margin: 0 0 16px; }
+  .dialog label {
+    display: block;
+    font-size: 17px;
+    font-weight: bold;
+    color: #9db1dd;
+    margin: 14px 0 6px;
+  }
+  .dialog input {
+    width: 100%;
+    font-size: 24px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #3a4f8a;
+    background: #0d1428;
+    color: #ffffff;
+    min-height: 56px;
+  }
+  .dialog-actions {
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 22px;
+  }
+  .dialog-actions button {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 56px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid #3a4f8a;
+    background: #1d2a4d;
+    color: #f4f6ff;
+  }
+  .dialog-actions .save {
+    background: #ffd23f;
+    border-color: #ffd23f;
+    color: #3d2e00;
+    margin-right: 12px;
+  }
+  .remove-list { margin-top: 20px; border-top: 2px solid #2c3d6b; padding-top: 14px; }
+  .remove-list h3 { margin: 0 0 10px; font-size: 18px; color: #9db1dd; }
+  .remove-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    font-size: 19px;
+    padding: 6px 0;
+  }
+  .remove-row button {
+    min-height: 44px;
+    padding: 6px 16px;
+    border-radius: 10px;
+    border: 2px solid #8a3a4f;
+    background: transparent;
+    color: #ff9db1;
+    font-size: 17px;
+    font-weight: bold;
+    margin-left: 14px;
+  }
+  .error { color: #ff9db1; font-size: 17px; min-height: 22px; margin-top: 10px; }
+  @media (max-width: 760px) {
+    .wrap { height: auto; min-height: 100%; padding: 14px 14px 10px; }
+    h1 { font-size: 30px; }
+    .goal-chip { font-size: 16px; padding: 6px 12px; }
+    main { display: block; }
+    .kids-col, .chores-col { width: 100%; margin-right: 0; }
+    #kids, #chores { overflow: visible; }
+    .kid-name { font-size: 25px; }
+    .kid-points { font-size: 31px; }
+    .chore { height: 74px; min-height: 68px; padding: 10px 12px; }
+    .chore-name { font-size: 17px; }
+    .chore-pts { font-size: 17px; padding: 4px 10px; }
+    .controls button { font-size: 17px; min-height: 48px; padding: 8px 14px; }
+    #status { -webkit-flex-basis: 100%; flex-basis: 100%; order: 10; }
+    .dialog { margin-top: 8%; padding: 20px; }
+  }
+  @media (min-width: 761px) and (max-height: 640px) {
+    .wrap { padding: 14px 26px 10px; }
+    h1 { font-size: 32px; }
+    header { margin-bottom: 8px; }
+    .kid { padding: 10px 16px 12px; margin-bottom: 9px; }
+    .kid-name { font-size: 24px; }
+    .kid-points { font-size: 30px; }
+    .chore { height: 56px; min-height: 52px; margin-bottom: 8px; padding: 6px 12px; }
+    .chore-name { font-size: 18px; }
+    .chore-pts { font-size: 16px; padding: 4px 10px; }
+    .controls { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; }
+    .controls button { min-height: 44px; font-size: 15px; padding: 7px 11px; margin-right: 7px; white-space: nowrap; }
+    #status { font-size: 15px; min-width: 0; }
+    .hint { display: none; }
+  }
+  html[data-hatch-target="tv"] .wrap { padding: 24px 48px 20px; }
+  html[data-hatch-target="tv"] h1 { font-size: 34px; }
+  html[data-hatch-target="tv"] .kid { padding: 10px 16px 12px; margin-bottom: 9px; }
+  html[data-hatch-target="tv"] .kid-name { font-size: 25px; }
+  html[data-hatch-target="tv"] .kid-points { font-size: 31px; }
+  html[data-hatch-target="tv"] .bar { height: 12px; margin-top: 7px; }
+  html[data-hatch-target="tv"] .kid-meta { font-size: 14px; margin-top: 5px; }
+  html[data-hatch-target="tv"] .chore { height: 56px; min-height: 52px; margin-bottom: 8px; padding: 6px 12px; }
+  html[data-hatch-target="tv"] .chore-name { font-size: 18px; }
+  html[data-hatch-target="tv"] .chore-pts { font-size: 16px; padding: 4px 10px; }
+  html[data-hatch-target="tv"] .controls { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; }
+  html[data-hatch-target="tv"] .controls button { min-height: 44px; font-size: 15px; padding: 7px 11px; margin-right: 7px; white-space: nowrap; }
+  html[data-hatch-target="tv"] #status { font-size: 15px; min-width: 0; }
+  html[data-hatch-target="tv"] .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="star">&#9733;</span> Chore Scoreboard</h1>
+    <div class="goal-chip">Goal: <b id="goalValue">100</b> points</div>
+  </header>
+
+  <main>
+    <section class="kids-col" aria-label="Kids">
+      <p class="col-label">1. Pick a kid</p>
+      <div id="kids"></div>
+    </section>
+    <section class="chores-col" aria-label="Chores">
+      <p class="col-label">2. Tap a chore to award points</p>
+      <div id="chores"></div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button type="button" id="plusBtn" data-focus-id="plus">+5</button>
+    <button type="button" id="minusBtn" data-focus-id="minus">&minus;5</button>
+    <button type="button" id="undoBtn" data-focus-id="undo">Undo last</button>
+    <button type="button" id="addKidBtn" class="primary" data-focus-id="add-kid">+ Add kid</button>
+    <button type="button" id="addChoreBtn" data-focus-id="add-chore">+ Add chore</button>
+    <button type="button" id="goalBtn" data-focus-id="goal">Set goal</button>
+    <button type="button" id="endBtn" class="danger" data-focus-id="end">End round</button>
+    <p id="status" aria-live="polite"></p>
+  </div>
+  <p class="hint">Remote: arrow keys move, OK selects, Back closes a dialog. Points are saved on this device.</p>
+</div>
+
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <div class="dialog">
+    <h2 id="dialogTitle"></h2>
+    <p id="dialogText"></p>
+    <form id="dialogForm">
+      <div id="dialogFields"></div>
+      <div class="error" id="dialogError"></div>
+      <div class="dialog-actions">
+        <button type="submit" class="save" id="dialogSave" data-focus-id="dialog-save">Save</button>
+        <button type="button" id="dialogCancel" data-focus-id="dialog-cancel">Cancel</button>
+      </div>
+    </form>
+    <div id="dialogExtra"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'chore-scoreboard-standalone-v1';
+  var COLORS = ['#4cc9f0', '#f72585', '#ffd23f', '#7bf1a8', '#ff9f1c', '#b388ff', '#4dd0c4', '#ff7b7b'];
+  var STARTER_CHORES = [
+    { name: 'Make bed', points: 5 },
+    { name: 'Shoes & backpack away', points: 5 },
+    { name: 'Plate to sink', points: 5 },
+    { name: 'Tidy room', points: 10 },
+    { name: 'Laundry to basket', points: 10 },
+    { name: 'Wipe table', points: 10 },
+    { name: 'Vacuum a room', points: 20 },
+    { name: 'Garbage/recycling out', points: 20 }
+  ];
+
+  var idCounter = 0;
+  function makeId() {
+    idCounter += 1;
+    return 'id' + new Date().getTime() + '-' + idCounter + '-' + Math.floor(Math.random() * 100000);
+  }
+
+  function defaultState() {
+    var chores = [];
+    var i;
+    for (i = 0; i < STARTER_CHORES.length; i++) {
+      chores.push({ id: makeId(), name: STARTER_CHORES[i].name, points: STARTER_CHORES[i].points });
+    }
+    return { kids: [], chores: chores, selectedId: null, goal: 100, history: [] };
+  }
+
+  var memoryFallback = null;
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultState();
+      if (!parsed.kids) parsed.kids = [];
+      if (!parsed.chores) parsed.chores = [];
+      if (!parsed.history) parsed.history = [];
+      if (!parsed.goal || parsed.goal < 1) parsed.goal = 100;
+      if (!parsed.selectedId) parsed.selectedId = null;
+      return parsed;
+    } catch (e) {
+      return memoryFallback || defaultState();
+    }
+  }
+
+  var state = loadState();
+
+  function save() {
+    memoryFallback = state;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* storage unavailable: keep running in memory */ }
+  }
+
+  function esc(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function findKid(id) {
+    var i;
+    for (i = 0; i < state.kids.length; i++) {
+      if (state.kids[i].id === id) return state.kids[i];
+    }
+    return null;
+  }
+  function selectedKid() { return findKid(state.selectedId); }
+
+  function leaderId() {
+    var best = null;
+    var i;
+    for (i = 0; i < state.kids.length; i++) {
+      if (state.kids[i].points > 0 && (best === null || state.kids[i].points > best.points)) {
+        best = state.kids[i];
+      }
+    }
+    return best ? best.id : null;
+  }
+
+  var kidsEl = document.getElementById('kids');
+  var choresEl = document.getElementById('chores');
+  var statusEl = document.getElementById('status');
+  var goalValueEl = document.getElementById('goalValue');
+  var plusBtn = document.getElementById('plusBtn');
+  var minusBtn = document.getElementById('minusBtn');
+  var undoBtn = document.getElementById('undoBtn');
+  var endBtn = document.getElementById('endBtn');
+
+  function setStatus(html) { statusEl.innerHTML = html; }
+
+  function renderKids() {
+    var leader = leaderId();
+    var html = '';
+    var i, kid, pct, meta;
+    if (state.kids.length === 0) {
+      html = '<div class="empty"><strong>No kids yet</strong>' +
+        'Press <b>+ Add kid</b> below to put the first name on the board.</div>';
+    } else {
+      for (i = 0; i < state.kids.length; i++) {
+        kid = state.kids[i];
+        pct = Math.min(100, Math.round((kid.points / state.goal) * 100));
+        if (kid.points >= state.goal) {
+          meta = '<span class="goal-done">Goal reached!</span>';
+        } else {
+          meta = (state.goal - kid.points) + ' points to the goal';
+        }
+        html += '<button type="button" class="kid' + (kid.id === state.selectedId ? ' selected' : '') + '"' +
+          ' data-kid-id="' + kid.id + '" data-focus-id="kid-' + kid.id + '"' +
+          ' aria-pressed="' + (kid.id === state.selectedId ? 'true' : 'false') + '">' +
+          '<span class="kid-top"><span class="kid-name">' +
+          (kid.id === leader ? '<span class="crown" title="Leader">&#9819;</span>' : '') +
+          esc(kid.name) + '</span>' +
+          '<span class="kid-points">' + kid.points + ' <small>pts</small></span></span>' +
+          '<span class="bar" style="display:block"><span class="bar-fill" style="display:block;width:' + pct + '%;background:' + kid.color + '"></span></span>' +
+          '<span class="kid-meta" style="display:block">' + meta + '</span>' +
+          '</button>';
+      }
+    }
+    kidsEl.innerHTML = html;
+    var buttons = kidsEl.getElementsByTagName('button');
+    for (i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () { selectKid(btn.getAttribute('data-kid-id')); };
+      })(buttons[i]);
+    }
+  }
+
+  function renderChores() {
+    var html = '';
+    var i, chore;
+    if (state.chores.length === 0) {
+      html = '<div class="empty"><strong>No chores yet</strong>' +
+        'Press <b>+ Add chore</b> below to add one.</div>';
+    } else {
+      for (i = 0; i < state.chores.length; i++) {
+        chore = state.chores[i];
+        html += '<button type="button" class="chore" data-chore-id="' + chore.id + '"' +
+          ' data-focus-id="chore-' + chore.id + '">' +
+          '<span class="chore-name">' + esc(chore.name) + '</span>' +
+          '<span class="chore-pts">+' + chore.points + '</span></button>';
+      }
+    }
+    choresEl.innerHTML = html;
+    var buttons = choresEl.getElementsByTagName('button');
+    for (i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () { awardChore(btn.getAttribute('data-chore-id')); };
+      })(buttons[i]);
+    }
+  }
+
+  function renderControls() {
+    var kid = selectedKid();
+    goalValueEl.innerHTML = state.goal;
+    plusBtn.disabled = !kid;
+    minusBtn.disabled = !kid || kid.points <= 0;
+    undoBtn.disabled = state.history.length === 0;
+    endBtn.disabled = state.kids.length === 0;
+    if (kid) {
+      plusBtn.innerHTML = '+5 for ' + esc(kid.name);
+      minusBtn.innerHTML = '&minus;5 for ' + esc(kid.name);
+    } else {
+      plusBtn.innerHTML = '+5';
+      minusBtn.innerHTML = '&minus;5';
+    }
+  }
+
+  function render(keepFocus) {
+    var focusId = null;
+    if (keepFocus && document.activeElement && document.activeElement.getAttribute) {
+      focusId = document.activeElement.getAttribute('data-focus-id');
+    }
+    renderKids();
+    renderChores();
+    renderControls();
+    if (focusId) {
+      var els = document.querySelectorAll('[data-focus-id="' + focusId + '"]');
+      if (els.length > 0 && !els[0].disabled) els[0].focus();
+    }
+  }
+
+  function selectKid(id) {
+    state.selectedId = id;
+    save();
+    render(true);
+    var kid = selectedKid();
+    if (kid) setStatus('<b>' + esc(kid.name) + '</b> selected — now tap a chore.');
+  }
+
+  function changePoints(kid, delta, label) {
+    var before = kid.points;
+    kid.points = Math.max(0, kid.points + delta);
+    var actual = kid.points - before;
+    if (actual === 0) {
+      setStatus('<b>' + esc(kid.name) + '</b> is already at 0 points.');
+      render(true);
+      return;
+    }
+    state.history.push({ type: 'points', kidId: kid.id, delta: actual, label: label });
+    if (state.history.length > 100) state.history.shift();
+    save();
+    render(true);
+    if (before < state.goal && kid.points >= state.goal) {
+      setStatus('<b>' + esc(kid.name) + '</b> reached the ' + state.goal + '-point goal! &#9733;');
+    } else if (actual > 0) {
+      setStatus('<b>' + esc(kid.name) + '</b> +' + actual + ' for ' + esc(label) + ' — now ' + kid.points + ' pts.');
+    } else {
+      setStatus('<b>' + esc(kid.name) + '</b> ' + actual + ' (' + esc(label) + ') — now ' + kid.points + ' pts.');
+    }
+  }
+
+  function awardChore(choreId) {
+    var kid = selectedKid();
+    var chore = null;
+    var i;
+    for (i = 0; i < state.chores.length; i++) {
+      if (state.chores[i].id === choreId) chore = state.chores[i];
+    }
+    if (!chore) return;
+    if (!kid) {
+      if (state.kids.length === 0) {
+        setStatus('Add a kid first, then tap a chore to award points.');
+        openDialog('kid');
+      } else {
+        setStatus('Pick a kid on the left first, then tap the chore.');
+        var first = kidsEl.getElementsByTagName('button')[0];
+        if (first) first.focus();
+      }
+      return;
+    }
+    changePoints(kid, chore.points, chore.name);
+  }
+
+  plusBtn.onclick = function () {
+    var kid = selectedKid();
+    if (kid) changePoints(kid, 5, 'bonus');
+  };
+  minusBtn.onclick = function () {
+    var kid = selectedKid();
+    if (kid) changePoints(kid, -5, 'adjustment');
+  };
+
+  undoBtn.onclick = function () {
+    var entry = state.history.pop();
+    if (!entry) return;
+    var i, kid;
+    if (entry.type === 'reset') {
+      for (i = 0; i < state.kids.length; i++) {
+        if (entry.pointsById.hasOwnProperty(state.kids[i].id)) {
+          state.kids[i].points = entry.pointsById[state.kids[i].id];
+        }
+      }
+      save();
+      render(true);
+      setStatus('Undid <b>End round</b> — points restored.');
+    } else {
+      kid = findKid(entry.kidId);
+      if (kid) {
+        kid.points = Math.max(0, kid.points - entry.delta);
+        save();
+        render(true);
+        setStatus('Undid <b>' + esc(kid.name) + '</b> ' + (entry.delta > 0 ? '+' : '') + entry.delta +
+          ' for ' + esc(entry.label) + ' — now ' + kid.points + ' pts.');
+      } else {
+        save();
+        render(true);
+        setStatus('Undid the last change.');
+      }
+    }
+  };
+
+  /* ---------- Dialog ---------- */
+  var overlay = document.getElementById('overlay');
+  var dialogTitle = document.getElementById('dialogTitle');
+  var dialogText = document.getElementById('dialogText');
+  var dialogFields = document.getElementById('dialogFields');
+  var dialogExtra = document.getElementById('dialogExtra');
+  var dialogError = document.getElementById('dialogError');
+  var dialogSave = document.getElementById('dialogSave');
+  var dialogForm = document.getElementById('dialogForm');
+  var dialogMode = null;
+  var lastFocusId = null;
+
+  function removeListHtml(kind) {
+    var items = kind === 'kid' ? state.kids : state.chores;
+    if (items.length === 0) return '';
+    var html = '<div class="remove-list"><h3>Remove ' + (kind === 'kid' ? 'a kid' : 'a chore') + '</h3>';
+    var i;
+    for (i = 0; i < items.length; i++) {
+      html += '<div class="remove-row"><span>' + esc(items[i].name) +
+        (kind === 'chore' ? ' (+' + items[i].points + ')' : ' — ' + items[i].points + ' pts') +
+        '</span><button type="button" data-remove-id="' + items[i].id + '"' +
+        ' data-focus-id="remove-' + items[i].id + '">Remove</button></div>';
+    }
+    return html + '</div>';
+  }
+
+  function wireRemoveButtons(kind) {
+    var buttons = dialogExtra.getElementsByTagName('button');
+    var i;
+    for (i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          var id = btn.getAttribute('data-remove-id');
+          var list = kind === 'kid' ? state.kids : state.chores;
+          var j;
+          for (j = 0; j < list.length; j++) {
+            if (list[j].id === id) { list.splice(j, 1); break; }
+          }
+          if (kind === 'kid' && state.selectedId === id) {
+            state.selectedId = state.kids.length > 0 ? state.kids[0].id : null;
+          }
+          save();
+          render(false);
+          openDialog(kind, true);
+        };
+      })(buttons[i]);
+    }
+  }
+
+  function openDialog(mode, keepOpen) {
+    dialogMode = mode;
+    if (!keepOpen && document.activeElement && document.activeElement.getAttribute) {
+      lastFocusId = document.activeElement.getAttribute('data-focus-id');
+    }
+    dialogError.innerHTML = '';
+    dialogExtra.innerHTML = '';
+    dialogSave.innerHTML = 'Save';
+    if (mode === 'kid') {
+      dialogTitle.innerHTML = 'Add a kid';
+      dialogText.innerHTML = 'Type the name, then press Save. They start at 0 points.';
+      dialogFields.innerHTML =
+        '<label for="fieldName">Name</label>' +
+        '<input id="fieldName" data-focus-id="field-name" type="text" maxlength="24" autocomplete="off" placeholder="Kid\'s name" />';
+      dialogExtra.innerHTML = removeListHtml('kid');
+      wireRemoveButtons('kid');
+    } else if (mode === 'chore') {
+      dialogTitle.innerHTML = 'Add a chore';
+      dialogText.innerHTML = 'Name the chore and how many points it earns.';
+      dialogFields.innerHTML =
+        '<label for="fieldName">Chore</label>' +
+        '<input id="fieldName" data-focus-id="field-name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Feed the cat" />' +
+        '<label for="fieldPoints">Points</label>' +
+        '<input id="fieldPoints" data-focus-id="field-points" type="number" min="1" max="999" value="10" />';
+      dialogExtra.innerHTML = removeListHtml('chore');
+      wireRemoveButtons('chore');
+    } else if (mode === 'goal') {
+      dialogTitle.innerHTML = 'Set the points goal';
+      dialogText.innerHTML = 'Progress bars fill up toward this many points.';
+      dialogFields.innerHTML =
+        '<label for="fieldPoints">Goal (points)</label>' +
+        '<input id="fieldPoints" data-focus-id="field-points" type="number" min="1" max="100000" value="' + state.goal + '" />';
+    } else if (mode === 'end') {
+      dialogTitle.innerHTML = 'End the round?';
+      dialogText.innerHTML = 'Every kid goes back to 0 points. Kids and chores stay on the board. You can undo this right after.';
+      dialogFields.innerHTML = '';
+      dialogSave.innerHTML = 'End round';
+    }
+    overlay.className = 'open';
+    var field = document.getElementById('fieldName') || document.getElementById('fieldPoints') || dialogSave;
+    if (field) field.focus();
+  }
+
+  function closeDialog() {
+    overlay.className = '';
+    dialogMode = null;
+    if (lastFocusId) {
+      var els = document.querySelectorAll('[data-focus-id="' + lastFocusId + '"]');
+      if (els.length > 0 && !els[0].disabled) { els[0].focus(); return; }
+    }
+    focusFirst();
+  }
+
+  document.getElementById('dialogCancel').onclick = closeDialog;
+  overlay.onclick = function (e) {
+    if (e.target === overlay) closeDialog();
+  };
+
+  dialogForm.onsubmit = function (e) {
+    if (e.preventDefault) e.preventDefault();
+    var nameEl = document.getElementById('fieldName');
+    var pointsEl = document.getElementById('fieldPoints');
+    var name = nameEl ? nameEl.value.replace(/^\s+|\s+$/g, '') : '';
+    var points = pointsEl ? parseInt(pointsEl.value, 10) : NaN;
+
+    if (dialogMode === 'kid') {
+      if (!name) { dialogError.innerHTML = 'Type a name first.'; nameEl.focus(); return false; }
+      var kid = {
+        id: makeId(),
+        name: name,
+        points: 0,
+        color: COLORS[state.kids.length % COLORS.length]
+      };
+      state.kids.push(kid);
+      state.selectedId = kid.id;
+      save();
+      render(false);
+      setStatus('<b>' + esc(kid.name) + '</b> is on the board — tap a chore to award points.');
+      closeDialog();
+      var kidBtn = document.querySelectorAll('[data-focus-id="kid-' + kid.id + '"]')[0];
+      if (kidBtn) kidBtn.focus();
+    } else if (dialogMode === 'chore') {
+      if (!name) { dialogError.innerHTML = 'Type the chore first.'; nameEl.focus(); return false; }
+      if (isNaN(points) || points < 1) { dialogError.innerHTML = 'Points must be at least 1.'; pointsEl.focus(); return false; }
+      state.chores.push({ id: makeId(), name: name, points: points });
+      save();
+      render(false);
+      setStatus('Chore added: <b>' + esc(name) + '</b> (+' + points + ').');
+      closeDialog();
+    } else if (dialogMode === 'goal') {
+      if (isNaN(points) || points < 1) { dialogError.innerHTML = 'Goal must be at least 1 point.'; pointsEl.focus(); return false; }
+      state.goal = points;
+      save();
+      render(false);
+      setStatus('Goal set to <b>' + points + ' points</b>.');
+      closeDialog();
+    } else if (dialogMode === 'end') {
+      var pointsById = {};
+      var i;
+      for (i = 0; i < state.kids.length; i++) {
+        pointsById[state.kids[i].id] = state.kids[i].points;
+        state.kids[i].points = 0;
+      }
+      state.history.push({ type: 'reset', pointsById: pointsById });
+      if (state.history.length > 100) state.history.shift();
+      save();
+      render(false);
+      setStatus('New round — everyone is back to <b>0 points</b>.');
+      closeDialog();
+    }
+    return false;
+  };
+
+  document.getElementById('addKidBtn').onclick = function () { openDialog('kid'); };
+  document.getElementById('addChoreBtn').onclick = function () { openDialog('chore'); };
+  document.getElementById('goalBtn').onclick = function () { openDialog('goal'); };
+  endBtn.onclick = function () { openDialog('end'); };
+
+  /* ---------- Remote / keyboard navigation ---------- */
+  function focusableElements() {
+    var root = dialogMode ? overlay : document;
+    var nodes = root.querySelectorAll('button, input');
+    var result = [];
+    var i, el, rect;
+    for (i = 0; i < nodes.length; i++) {
+      el = nodes[i];
+      if (el.disabled) continue;
+      rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      result.push(el);
+    }
+    return result;
+  }
+
+  function focusFirst() {
+    var kid = selectedKid();
+    var target = null;
+    if (kid) target = document.querySelectorAll('[data-focus-id="kid-' + kid.id + '"]')[0];
+    if (!target) target = kidsEl.getElementsByTagName('button')[0];
+    if (!target) target = document.getElementById('addKidBtn');
+    if (target) target.focus();
+  }
+
+  function moveFocus(direction) {
+    var els = focusableElements();
+    if (els.length === 0) return;
+    var current = document.activeElement;
+    var i, el, rect, cx, cy;
+    var curRect = null;
+    for (i = 0; i < els.length; i++) {
+      if (els[i] === current) { curRect = els[i].getBoundingClientRect(); break; }
+    }
+    if (!curRect) { els[0].focus(); return; }
+    var curX = curRect.left + curRect.width / 2;
+    var curY = curRect.top + curRect.height / 2;
+    var best = null;
+    var bestScore = null;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (el === current) continue;
+      rect = el.getBoundingClientRect();
+      cx = rect.left + rect.width / 2;
+      cy = rect.top + rect.height / 2;
+      var dx = cx - curX;
+      var dy = cy - curY;
+      var primary, secondary;
+      if (direction === 'left') { if (dx >= -4) continue; primary = -dx; secondary = Math.abs(dy); }
+      else if (direction === 'right') { if (dx <= 4) continue; primary = dx; secondary = Math.abs(dy); }
+      else if (direction === 'up') { if (dy >= -4) continue; primary = -dy; secondary = Math.abs(dx); }
+      else { if (dy <= 4) continue; primary = dy; secondary = Math.abs(dx); }
+      var score = primary + secondary * 2.2;
+      if (bestScore === null || score < bestScore) { bestScore = score; best = el; }
+    }
+    if (best) {
+      best.focus();
+      if (best.scrollIntoView) best.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  document.onkeydown = function (e) {
+    var code = e.keyCode || e.which;
+    var key = e.key || '';
+    var isBack = code === 461 || code === 10009 || key === 'Escape' || key === 'GoBack' || key === 'BrowserBack';
+    if (isBack) {
+      if (dialogMode) {
+        if (e.preventDefault) e.preventDefault();
+        closeDialog();
+      }
+      return;
+    }
+    var direction = null;
+    if (code === 37 || key === 'ArrowLeft') direction = 'left';
+    else if (code === 39 || key === 'ArrowRight') direction = 'right';
+    else if (code === 38 || key === 'ArrowUp') direction = 'up';
+    else if (code === 40 || key === 'ArrowDown') direction = 'down';
+    if (!direction) return;
+    var active = document.activeElement;
+    var inInput = active && active.tagName === 'INPUT';
+    if (inInput && (direction === 'left' || direction === 'right')) return; /* let caret move */
+    if (e.preventDefault) e.preventDefault();
+    moveFocus(direction);
+  };
+
+  /* ---------- Start ---------- */
+  if (state.selectedId && !findKid(state.selectedId)) {
+    state.selectedId = state.kids.length > 0 ? state.kids[0].id : null;
+  }
+  save();
+  render(false);
+  if (state.kids.length === 0) {
+    setStatus('Add a kid to get started.');
+  } else if (selectedKid()) {
+    setStatus('<b>' + esc(selectedKid().name) + '</b> selected — tap a chore to award points.');
+  } else {
+    setStatus('Pick a kid, then tap a chore.');
+  }
+  focusFirst();
+})();
+</script>
+</body>
+</html>
