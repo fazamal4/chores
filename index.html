@@ -214,7 +214,7 @@
   .award-btn {
     -webkit-flex: 1;
     flex: 1;
-    height: 88px;
+    height: 62px;
     margin-right: 10px;
     background: #ffffff;
     color: #16213f;
@@ -233,7 +233,7 @@
   .correct-btn {
     -webkit-flex: 1;
     flex: 1;
-    height: 50px;
+    height: 44px;
     margin-right: 10px;
     background: #1d2a4d;
     color: #b9c7ea;
@@ -337,6 +337,207 @@
     font-size: 15px;
     color: #7186b5;
     margin: 0 4px;
+  }
+  /* View navigation: always open, no PIN needed to look */
+  .nav-row {
+    display: -webkit-flex;
+    display: flex;
+    margin-bottom: 12px;
+  }
+  .nav-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 54px;
+    margin-right: 12px;
+    background: #1d2a4d;
+    color: #b9c7ea;
+    border: 3px solid #33477c;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: bold;
+  }
+  .nav-btn:last-child { margin-right: 0; }
+  .nav-btn.active {
+    background: #ffd23f;
+    border-color: #ffd23f;
+    color: #3d2e00;
+  }
+  .nav-btn .nav-sub { font-size: 15px; font-weight: normal; }
+  /* Chore list */
+  .mode-row {
+    display: -webkit-flex;
+    display: flex;
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+  .mode-btn {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 50px;
+    margin-right: 10px;
+    background: #1d2a4d;
+    color: #b9c7ea;
+    border: 3px solid #3a4f8a;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .mode-btn:last-child { margin-right: 0; }
+  .mode-btn.active-award {
+    background: #7bf1a8;
+    border-color: #7bf1a8;
+    color: #0c2b18;
+  }
+  .mode-btn.active-penalize {
+    background: #ff9db1;
+    border-color: #ff9db1;
+    color: #3d0a16;
+  }
+  #chores {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 72px;
+    overflow-y: auto;
+    padding: 4px;
+    margin-bottom: 4px;
+  }
+  .chore-btn {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    background: #24335c;
+    color: #f4f6ff;
+    border: 3px solid #3a4f8a;
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 9px;
+    min-height: 58px;
+  }
+  .chore-btn:active { background: #33477c; }
+  .chore-name {
+    font-size: 24px;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 14px;
+  }
+  .chore-pts {
+    font-size: 24px;
+    font-weight: bold;
+    white-space: nowrap;
+    color: #7bf1a8;
+  }
+  #chores.penalize .chore-btn { border-color: #8a3a4f; }
+  #chores.penalize .chore-pts { color: #ff9db1; }
+  .chore-empty {
+    border: 3px dashed #33477c;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    color: #b9c7ea;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+  .chore-empty strong { color: #ffffff; display: block; font-size: 22px; margin-bottom: 4px; }
+  .free-label {
+    font-size: 15px;
+    color: #7186b5;
+    margin: 6px 0 2px 8px;
+  }
+  /* History view */
+  #historyView { display: none; }
+  #historyView.open {
+    display: -webkit-flex;
+    display: flex;
+  }
+  .history-col {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    margin-right: 14px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+  }
+  .history-col:last-child { margin-right: 0; }
+  .history-col .panel { margin-right: 0; margin-bottom: 14px; }
+  .history-col .panel:last-child { margin-bottom: 0; }
+  #historyView > .panel { margin-bottom: 0; }
+  .month-block { margin-bottom: 16px; }
+  .month-block:last-child { margin-bottom: 0; }
+  .month-block h4 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    color: #ffd23f;
+  }
+  .rank-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: space-between;
+    justify-content: space-between;
+    -webkit-align-items: baseline;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid #2c3d6b;
+    font-size: 18px;
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-row .rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 12px; }
+  .rank-row .rank-pts { white-space: nowrap; color: #b9c7ea; }
+  .rank-row .rank-pts b { color: #ffd23f; }
+  .panel-list:focus { outline: 4px solid #ffd23f; outline-offset: 2px; }
+  /* Manage-chores dialog rows */
+  .chore-manage-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: center;
+    align-items: center;
+    font-size: 19px;
+    padding: 7px 0;
+    border-bottom: 1px solid #2c3d6b;
+  }
+  .chore-manage-row:last-child { border-bottom: none; }
+  .chore-manage-name {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 10px;
+  }
+  .dialog .chore-manage-row input {
+    width: 76px;
+    -webkit-flex: none;
+    flex: none;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 2px solid #3a4f8a;
+    background: #0d1428;
+    color: #ffffff;
+    min-height: 48px;
+  }
+  .chore-manage-row .pts-word { color: #9db1dd; font-size: 16px; margin: 0 8px 0 6px; }
+  .chore-manage-row button {
+    min-height: 48px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 2px solid #8a3a4f;
+    background: transparent;
+    color: #ff9db1;
+    font-size: 17px;
+    font-weight: bold;
   }
   /* Dialog */
   #overlay, #pinOverlay {
@@ -483,6 +684,13 @@
     .month-chip { font-size: 15px; padding: 6px 12px; margin-left: 10px; }
     .lock-chip { font-size: 14px; padding: 6px 11px; margin-left: 0; }
     main { display: block; }
+    #historyView.open { display: block; }
+    .history-col { margin-right: 0; }
+    .nav-btn { font-size: 18px; min-height: 50px; }
+    .nav-btn .nav-sub { display: none; }
+    #chores { overflow: visible; }
+    .chore-name, .chore-pts { font-size: 20px; }
+    .mode-btn { font-size: 17px; }
     .kids-col, .award-col { width: 100%; margin-right: 0; }
     #kids { overflow: visible; }
     .kid-name { font-size: 25px; }
@@ -505,7 +713,15 @@
     .kid-points { font-size: 30px; }
     .bar { height: 12px; margin-top: 7px; }
     .kid-meta { font-size: 14px; margin-top: 5px; }
-    .award-btn { height: 58px; font-size: 27px; }
+    .award-btn { height: 52px; font-size: 25px; }
+    .nav-row { margin-bottom: 8px; }
+    .nav-btn { min-height: 42px; font-size: 18px; }
+    .mode-btn { min-height: 40px; font-size: 16px; }
+    .chore-btn { min-height: 46px; padding: 8px 14px; margin-bottom: 7px; }
+    .chore-name, .chore-pts { font-size: 19px; }
+    .free-label { display: none; }
+    .month-block h4 { font-size: 16px; }
+    .rank-row { font-size: 14px; padding: 4px 0; }
     .correct-label { display: none; }
     .correct-btn { height: 40px; font-size: 17px; }
     .panels { margin-top: 9px; }
@@ -530,7 +746,15 @@
   html[data-hatch-target="tv"] .kid-points { font-size: 31px; }
   html[data-hatch-target="tv"] .bar { height: 12px; margin-top: 7px; }
   html[data-hatch-target="tv"] .kid-meta { font-size: 14px; margin-top: 5px; }
-  html[data-hatch-target="tv"] .award-btn { height: 58px; font-size: 27px; }
+  html[data-hatch-target="tv"] .award-btn { height: 52px; font-size: 25px; }
+  html[data-hatch-target="tv"] .nav-row { margin-bottom: 8px; }
+  html[data-hatch-target="tv"] .nav-btn { min-height: 42px; font-size: 18px; }
+  html[data-hatch-target="tv"] .mode-btn { min-height: 40px; font-size: 16px; }
+  html[data-hatch-target="tv"] .chore-btn { min-height: 46px; padding: 8px 14px; margin-bottom: 7px; }
+  html[data-hatch-target="tv"] .chore-name, html[data-hatch-target="tv"] .chore-pts { font-size: 19px; }
+  html[data-hatch-target="tv"] .free-label { display: none; }
+  html[data-hatch-target="tv"] .month-block h4 { font-size: 16px; }
+  html[data-hatch-target="tv"] .rank-row { font-size: 14px; padding: 4px 0; }
   html[data-hatch-target="tv"] .correct-label { display: none; }
   html[data-hatch-target="tv"] .correct-btn { height: 40px; font-size: 17px; }
   html[data-hatch-target="tv"] .panels { margin-top: 9px; }
@@ -559,13 +783,24 @@
     </div>
   </header>
 
-  <main>
+  <nav class="nav-row" aria-label="Views">
+    <button type="button" class="nav-btn active" id="navHome" data-focus-id="nav-home" aria-pressed="true">Standings <span class="nav-sub">&mdash; this month</span></button>
+    <button type="button" class="nav-btn" id="navHistory" data-focus-id="nav-history" aria-pressed="false">History <span class="nav-sub">&mdash; past months &amp; days</span></button>
+  </nav>
+
+  <main id="homeView">
     <section class="kids-col" aria-label="Kids and monthly standings">
       <p class="col-label" id="kidsLabel">1. Pick a kid</p>
       <div id="kids"></div>
     </section>
     <section class="award-col" aria-label="Award points">
       <p class="col-label" id="awardLabel">2. Award points</p>
+      <div class="mode-row" role="group" aria-label="Chore mode">
+        <button type="button" class="mode-btn active-award" id="modeAward" data-focus-id="mode-award" aria-pressed="true">&#10003; Award chores</button>
+        <button type="button" class="mode-btn" id="modePenalize" data-focus-id="mode-penalize" aria-pressed="false">&#10007; Penalize chores</button>
+      </div>
+      <div id="chores" aria-label="Chore list"></div>
+      <p class="free-label">Or free points, no chore needed:</p>
       <div class="award-row">
         <button type="button" class="award-btn" data-delta="1" data-focus-id="award-1">+1</button>
         <button type="button" class="award-btn" data-delta="2" data-focus-id="award-2">+2</button>
@@ -573,7 +808,7 @@
         <button type="button" class="award-btn" data-delta="4" data-focus-id="award-4">+4</button>
         <button type="button" class="award-btn" data-delta="5" data-focus-id="award-5">+5</button>
       </div>
-      <p class="correct-label">Made a mistake? Take points back:</p>
+      <p class="correct-label">Penalize, or take points back:</p>
       <div class="correct-row">
         <button type="button" class="correct-btn" data-delta="-1" data-focus-id="correct-1">&minus;1</button>
         <button type="button" class="correct-btn" data-delta="-2" data-focus-id="correct-2">&minus;2</button>
@@ -581,27 +816,39 @@
         <button type="button" class="correct-btn" data-delta="-4" data-focus-id="correct-4">&minus;4</button>
         <button type="button" class="correct-btn" data-delta="-5" data-focus-id="correct-5">&minus;5</button>
       </div>
-      <div class="panels">
-        <section class="panel" aria-label="Past days">
-          <h3>Past days</h3>
-          <div class="panel-list" id="pastDays"></div>
-        </section>
-        <section class="panel" aria-label="Past winners">
-          <h3>Past winners</h3>
-          <div class="panel-list" id="pastWinners"></div>
-        </section>
-      </div>
     </section>
+  </main>
+
+  <main id="historyView" aria-label="History">
+    <section class="panel" aria-label="Past months final standings">
+      <h3>Past months &mdash; final standings</h3>
+      <div class="panel-list" id="pastMonths" tabindex="0" data-focus-id="past-months"></div>
+    </section>
+    <section class="panel" aria-label="Past days">
+      <h3>Past days</h3>
+      <div class="panel-list" id="pastDays" tabindex="0" data-focus-id="past-days"></div>
+    </section>
+    <div class="history-col">
+      <section class="panel" aria-label="Past winners">
+        <h3>Past winners</h3>
+        <div class="panel-list" id="pastWinners" tabindex="0" data-focus-id="past-winners"></div>
+      </section>
+      <section class="panel" aria-label="Recent awards">
+        <h3>Recent awards</h3>
+        <div class="panel-list" id="recentAwards" tabindex="0" data-focus-id="recent-awards"></div>
+      </section>
+    </div>
   </main>
 
   <div class="controls">
     <button type="button" id="undoBtn" data-focus-id="undo">Undo last</button>
     <button type="button" id="addKidBtn" class="primary" data-focus-id="add-kid">+ Add kid</button>
+    <button type="button" id="manageChoresBtn" data-focus-id="manage-chores">Manage chores</button>
     <button type="button" id="lockBtn" class="primary" data-focus-id="lock">Set PIN</button>
     <button type="button" id="changePinBtn" data-focus-id="change-pin" style="display:none">Change PIN</button>
     <p id="status" aria-live="polite"></p>
   </div>
-  <p class="hint">Remote: arrow keys move, OK selects, Back closes a dialog. Points count for today and this month's tournament; the board locks after 5 minutes without changes.</p>
+  <p class="hint">Anyone can look: Standings and History never need the PIN. Remote: arrow keys move, OK selects, Back closes a dialog. Only a parent with the PIN can change points, kids, or chores; the board locks after 5 minutes without changes.</p>
 </div>
 
 <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
@@ -686,7 +933,7 @@
 
   function defaultState() {
     return {
-      version: 2, kids: [], kidNames: {}, selectedId: null,
+      version: 3, kids: [], kidNames: {}, selectedId: null, chores: [],
       daily: {}, log: [], winners: [], history: [], pinHash: null
     };
   }
@@ -726,7 +973,8 @@
             type: 'points',
             kidId: s.history[i].kidId,
             delta: s.history[i].delta,
-            date: s.history[i].date || todayKey()
+            date: s.history[i].date || todayKey(),
+            chore: s.history[i].chore || null
           });
         }
       }
@@ -734,9 +982,24 @@
     s.history = history;
     if (!s.selectedId) s.selectedId = null;
     if (!s.pinHash) s.pinHash = null;
-    if (s.hasOwnProperty('chores')) delete s.chores;
+    /* Chore list: parent adds their own, so it starts empty. Keep any
+       well-formed chores already saved; drop anything malformed. */
+    var chores = [];
+    if (s.chores && s.chores.length) {
+      for (i = 0; i < s.chores.length; i++) {
+        var c = s.chores[i];
+        if (c && c.name && parseInt(c.points, 10) > 0) {
+          chores.push({
+            id: c.id || makeId(),
+            name: String(c.name),
+            points: Math.min(100, parseInt(c.points, 10))
+          });
+        }
+      }
+    }
+    s.chores = chores;
     if (s.hasOwnProperty('goal')) delete s.goal;
-    s.version = 2;
+    s.version = 3;
     return s;
   }
 
@@ -849,8 +1112,19 @@
   }
 
   var kidsEl = document.getElementById('kids');
+  var choresEl = document.getElementById('chores');
+  var homeViewEl = document.getElementById('homeView');
+  var historyViewEl = document.getElementById('historyView');
+  var navHomeBtn = document.getElementById('navHome');
+  var navHistoryBtn = document.getElementById('navHistory');
+  var modeAwardBtn = document.getElementById('modeAward');
+  var modePenalizeBtn = document.getElementById('modePenalize');
+  var pastMonthsEl = document.getElementById('pastMonths');
   var pastDaysEl = document.getElementById('pastDays');
   var pastWinnersEl = document.getElementById('pastWinners');
+  var recentAwardsEl = document.getElementById('recentAwards');
+  var currentView = 'home'; /* 'home' | 'history' — viewing never needs the PIN */
+  var choreMode = 'award'; /* 'award' | 'penalize' */
   var statusEl = document.getElementById('status');
   var monthValueEl = document.getElementById('monthValue');
   var kidsLabelEl = document.getElementById('kidsLabel');
@@ -891,7 +1165,7 @@
         var row = standings[i];
         kid = row.kid;
         var isLeader = leaderMax > 0 && row.month === leaderMax;
-        var pct = leaderMax > 0 ? Math.round((row.month / leaderMax) * 100) : 0;
+        var pct = leaderMax > 0 ? Math.max(0, Math.min(100, Math.round((row.month / leaderMax) * 100))) : 0;
         var meta = monthName(mk) + ': <b>' + row.month + ' pts</b>';
         if (isLeader) {
           meta += leaderCount > 1
@@ -917,6 +1191,45 @@
     for (i = 0; i < buttons.length; i++) {
       (function (btn) {
         btn.onclick = function () { selectKid(btn.getAttribute('data-kid-id')); };
+      })(buttons[i]);
+    }
+  }
+
+  function findChore(id) {
+    var i;
+    for (i = 0; i < state.chores.length; i++) {
+      if (state.chores[i].id === id) return state.chores[i];
+    }
+    return null;
+  }
+
+  function renderChores() {
+    choresEl.className = choreMode === 'penalize' ? 'penalize' : '';
+    modeAwardBtn.className = 'mode-btn' + (choreMode === 'award' ? ' active-award' : '');
+    modeAwardBtn.setAttribute('aria-pressed', choreMode === 'award' ? 'true' : 'false');
+    modePenalizeBtn.className = 'mode-btn' + (choreMode === 'penalize' ? ' active-penalize' : '');
+    modePenalizeBtn.setAttribute('aria-pressed', choreMode === 'penalize' ? 'true' : 'false');
+    var html = '';
+    var i;
+    if (state.chores.length === 0) {
+      html = '<div class="chore-empty"><strong>No chores yet</strong>' +
+        'A parent presses <b>Manage chores</b> below to add chores and their points. ' +
+        'Free +1 to +5 points below work either way.</div>';
+    } else {
+      for (i = 0; i < state.chores.length; i++) {
+        var chore = state.chores[i];
+        var sign = choreMode === 'penalize' ? '&minus;' : '+';
+        html += '<button type="button" class="chore-btn" data-chore-id="' + chore.id + '"' +
+          ' data-focus-id="chore-' + chore.id + '">' +
+          '<span class="chore-name">' + esc(chore.name) + '</span>' +
+          '<span class="chore-pts">' + sign + chore.points + ' pts</span></button>';
+      }
+    }
+    choresEl.innerHTML = html;
+    var buttons = choresEl.getElementsByTagName('button');
+    for (i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () { tapChore(btn.getAttribute('data-chore-id')); };
       })(buttons[i]);
     }
   }
@@ -977,6 +1290,81 @@
         ' winner is crowned when the month ends.</p>';
     }
     pastWinnersEl.innerHTML = html;
+
+    /* Past months: full final ranking for every finished month. */
+    var mk = currentMonthKey();
+    var monthSet = {};
+    for (dayKey in state.daily) {
+      if (!state.daily.hasOwnProperty(dayKey)) continue;
+      var m = monthKeyOf(dayKey);
+      if (m < mk) monthSet[m] = true;
+    }
+    var months = [];
+    for (m in monthSet) {
+      if (monthSet.hasOwnProperty(m)) months.push(m);
+    }
+    months.sort();
+    months.reverse();
+    html = '';
+    for (i = 0; i < months.length; i++) {
+      var totals = {};
+      for (dayKey in state.daily) {
+        if (!state.daily.hasOwnProperty(dayKey)) continue;
+        if (monthKeyOf(dayKey) !== months[i]) continue;
+        var d = state.daily[dayKey];
+        for (id in d) {
+          if (d.hasOwnProperty(id)) totals[id] = (totals[id] || 0) + d[id];
+        }
+      }
+      var rows = [];
+      var anyNonZero = false;
+      for (id in totals) {
+        if (!totals.hasOwnProperty(id)) continue;
+        if (totals[id] !== 0) anyNonZero = true;
+        rows.push({ name: kidNameById(id), points: totals[id] });
+      }
+      if (!anyNonZero) continue;
+      rows.sort(function (a, b) { return b.points - a.points; });
+      var best = rows.length > 0 ? rows[0].points : 0;
+      html += '<div class="month-block"><h4>' + monthLabel(months[i]) + '</h4>';
+      for (j = 0; j < rows.length; j++) {
+        var rank = j + 1;
+        var k;
+        for (k = 0; k < j; k++) {
+          if (rows[k].points === rows[j].points) { rank = k + 1; break; }
+        }
+        html += '<div class="rank-row"><span class="rank-name">' + rank + '. ' +
+          (best > 0 && rows[j].points === best ? '<span class="crown">&#9819;</span>' : '') +
+          esc(rows[j].name) + '</span><span class="rank-pts"><b>' + rows[j].points +
+          '</b> pts</span></div>';
+      }
+      html += '</div>';
+    }
+    if (!html) {
+      html = '<p class="panel-empty">No finished months yet. When ' +
+        monthName(mk) + ' ends, its full final standings land here.</p>';
+    }
+    pastMonthsEl.innerHTML = html;
+
+    /* Recent awards: every change, with the chore name when there is one. */
+    html = '';
+    var log = state.log || [];
+    var shownLog = 0;
+    for (i = log.length - 1; i >= 0 && shownLog < 40; i--) {
+      var entry = log[i];
+      if (!entry || !entry.delta) continue;
+      var sign = entry.delta > 0 ? '+' + entry.delta : '&minus;' + Math.abs(entry.delta);
+      html += '<div class="history-row"><span class="history-date">' +
+        formatDay(entry.date || today) + '</span><span class="history-scores">' +
+        esc(kidNameById(entry.kidId)) +
+        (entry.chore ? ' &middot; ' + esc(entry.chore) : ' &middot; Free points') +
+        ' <b>' + sign + '</b></span></div>';
+      shownLog += 1;
+    }
+    if (!html) {
+      html = '<p class="panel-empty">Nothing awarded yet. Chore awards and free points show up here.</p>';
+    }
+    recentAwardsEl.innerHTML = html;
   }
 
   function renderControls() {
@@ -984,9 +1372,14 @@
     monthValueEl.innerHTML = monthLabel(mk);
     kidsLabelEl.innerHTML = '1. ' + monthName(mk) + ' standings';
     var kid = selectedKid();
+    var verb = choreMode === 'penalize' ? 'Penalize' : 'Award points to';
     awardLabelEl.innerHTML = kid
-      ? '2. Award points to ' + esc(kid.name)
-      : '2. Award points';
+      ? '2. ' + verb + ' ' + esc(kid.name)
+      : '2. Award or penalize points';
+    navHomeBtn.className = 'nav-btn' + (currentView === 'home' ? ' active' : '');
+    navHomeBtn.setAttribute('aria-pressed', currentView === 'home' ? 'true' : 'false');
+    navHistoryBtn.className = 'nav-btn' + (currentView === 'history' ? ' active' : '');
+    navHistoryBtn.setAttribute('aria-pressed', currentView === 'history' ? 'true' : 'false');
     undoBtn.disabled = state.history.length === 0;
     if (!state.pinHash) {
       lockChip.className = 'lock-chip nopin';
@@ -1015,6 +1408,7 @@
       focusId = document.activeElement.getAttribute('data-focus-id');
     }
     renderKids();
+    renderChores();
     renderHistory();
     renderControls();
     if (focusId) {
@@ -1030,37 +1424,38 @@
     var kid = selectedKid();
     if (kid) {
       if (isUnlocked()) {
-        setStatus('<b>' + esc(kid.name) + '</b> selected — tap +1 to +5 to award points.');
+        setStatus('<b>' + esc(kid.name) + '</b> selected — tap a chore, or +1 to +5.');
       } else {
-        setStatus('<b>' + esc(kid.name) + '</b> selected — a parent enters the PIN to award points.');
+        setStatus('<b>' + esc(kid.name) + '</b> selected — a parent enters the PIN to change points.');
       }
     }
   }
 
-  function changePoints(kid, delta) {
+  function changePoints(kid, delta, choreName) {
     if (finalizeWinners()) save();
     var date = todayKey();
     if (!state.daily[date]) state.daily[date] = {};
     var before = state.daily[date][kid.id] || 0;
-    var next = Math.max(0, before + delta);
-    var actual = next - before;
-    if (actual === 0) {
-      setStatus('<b>' + esc(kid.name) + '</b> is already at 0 points today.');
-      render(true);
-      return;
-    }
+    /* Penalties count even at 0 today, so a day (and month) can go
+       negative. Undo is there for mistakes. */
+    var next = before + delta;
     state.daily[date][kid.id] = next;
-    state.log.push({ date: date, kidId: kid.id, delta: actual });
-    state.history.push({ type: 'points', kidId: kid.id, delta: actual, date: date });
+    state.log.push({ date: date, kidId: kid.id, delta: delta, chore: choreName || null });
+    if (state.log.length > 1000) state.log.splice(0, state.log.length - 1000);
+    state.history.push({
+      type: 'points', kidId: kid.id, delta: delta, date: date, chore: choreName || null
+    });
     if (state.history.length > 100) state.history.shift();
     save();
     render(true);
-    var sign = actual > 0 ? '+' + actual : '&minus;' + Math.abs(actual);
-    setStatus('<b>' + esc(kid.name) + '</b> ' + sign + ' — today ' + next +
+    var sign = delta > 0 ? '+' + delta : '&minus;' + Math.abs(delta);
+    setStatus('<b>' + esc(kid.name) + '</b> ' + sign +
+      (choreName ? ' (' + esc(choreName) + ')' : '') +
+      ' — today ' + next +
       ' &middot; ' + monthName(currentMonthKey()) + ' ' + currentMonthPoints(kid.id) + ' pts.');
   }
 
-  function awardPoints(delta) {
+  function withSelectedKid(action) {
     requireUnlock(function () {
       var kid = selectedKid();
       if (!kid) {
@@ -1074,9 +1469,53 @@
         }
         return;
       }
-      changePoints(kid, delta);
+      action(kid);
     });
   }
+
+  function awardPoints(delta) {
+    withSelectedKid(function (kid) { changePoints(kid, delta, null); });
+  }
+
+  function tapChore(choreId) {
+    var chore = findChore(choreId);
+    if (!chore) return;
+    var delta = choreMode === 'penalize' ? -chore.points : chore.points;
+    withSelectedKid(function (kid) { changePoints(kid, delta, chore.name); });
+  }
+
+  /* Viewing is read-only and never asks for the PIN: kids can check
+     this month's standings and the whole history while locked. */
+  function switchView(view) {
+    currentView = view;
+    homeViewEl.style.display = view === 'home' ? '' : 'none';
+    historyViewEl.className = view === 'history' ? 'open' : '';
+    render(true);
+    if (view === 'history') {
+      setStatus('History — past months, past days, and recent awards. No PIN needed to look.');
+    } else {
+      setStatus(monthLabel(currentMonthKey()) + ' standings' +
+        (isUnlocked() ? ' — tap a chore to award or penalize.' :
+          ' — anyone can look; a parent enters the PIN to change points.'));
+    }
+  }
+  navHomeBtn.onclick = function () { switchView('home'); };
+  navHistoryBtn.onclick = function () { switchView('history'); };
+
+  function setChoreMode(mode) {
+    choreMode = mode;
+    render(true);
+    var kid = selectedKid();
+    if (mode === 'penalize') {
+      setStatus('Penalize mode — tapping a chore takes its points away' +
+        (kid ? ' from <b>' + esc(kid.name) + '</b>.' : '. Pick a kid first.'));
+    } else {
+      setStatus('Award mode — tapping a chore gives its points' +
+        (kid ? ' to <b>' + esc(kid.name) + '</b>.' : '. Pick a kid first.'));
+    }
+  }
+  modeAwardBtn.onclick = function () { setChoreMode('award'); };
+  modePenalizeBtn.onclick = function () { setChoreMode('penalize'); };
 
   (function wireAwardButtons() {
     var buttons = document.querySelectorAll('.award-btn, .correct-btn');
@@ -1096,21 +1535,26 @@
     var date = entry.date || todayKey();
     if (!state.daily[date]) state.daily[date] = {};
     var before = state.daily[date][entry.kidId] || 0;
-    var next = Math.max(0, before - entry.delta);
+    var next = before - entry.delta;
     state.daily[date][entry.kidId] = next;
-    if (next !== before) {
-      state.log.push({ date: date, kidId: entry.kidId, delta: next - before });
-    }
+    state.log.push({
+      date: date, kidId: entry.kidId, delta: next - before,
+      chore: entry.chore ? 'Undo: ' + entry.chore : 'Undo'
+    });
     save();
     render(true);
     var sign = entry.delta > 0 ? '+' + entry.delta : '&minus;' + Math.abs(entry.delta);
     setStatus('Undid <b>' + esc(kidNameById(entry.kidId)) + '</b> ' + sign +
+      (entry.chore ? ' (' + esc(entry.chore) + ')' : '') +
       (date === todayKey() ? ' — today ' + next + '.' : ' from ' + formatDay(date) + '.'));
   }
   undoBtn.onclick = function () { requireUnlock(undoLast); };
 
-  /* ---------- Add / remove kid dialog ---------- */
+  /* ---------- Add / remove kid + manage chores dialog ---------- */
   var overlay = document.getElementById('overlay');
+  var dialogTitle = document.getElementById('dialogTitle');
+  var dialogSaveBtn = document.getElementById('dialogSave');
+  var dialogCancelBtn = document.getElementById('dialogCancel');
   var dialogText = document.getElementById('dialogText');
   var dialogFields = document.getElementById('dialogFields');
   var dialogExtra = document.getElementById('dialogExtra');
@@ -1164,6 +1608,9 @@
       lastFocusId = document.activeElement.getAttribute('data-focus-id');
     }
     dialogError.innerHTML = '';
+    dialogTitle.innerHTML = 'Add a kid';
+    dialogSaveBtn.innerHTML = 'Save';
+    dialogCancelBtn.innerHTML = 'Cancel';
     dialogText.innerHTML = 'Type the name, then press Save. They start at 0 today and 0 this month.';
     dialogFields.innerHTML =
       '<label for="fieldName">Name</label>' +
@@ -1172,6 +1619,111 @@
     wireRemoveButtons();
     overlay.className = 'open';
     var field = document.getElementById('fieldName');
+    if (field) field.focus();
+  }
+
+  function choreListHtml() {
+    if (state.chores.length === 0) {
+      return '<div class="remove-list"><h3>Your chores</h3>' +
+        '<p class="panel-empty">None yet — add your first chore above.</p></div>';
+    }
+    var html = '<div class="remove-list"><h3>Your chores — change points or remove</h3>';
+    var i;
+    for (i = 0; i < state.chores.length; i++) {
+      var chore = state.chores[i];
+      html += '<div class="chore-manage-row"><span class="chore-manage-name">' +
+        esc(chore.name) + '</span>' +
+        '<input type="number" min="1" max="100" step="1" value="' + chore.points + '"' +
+        ' data-chore-points-id="' + chore.id + '" data-focus-id="chore-points-' + chore.id + '"' +
+        ' aria-label="Points for ' + esc(chore.name) + '" />' +
+        '<span class="pts-word">pts</span>' +
+        '<button type="button" data-remove-chore-id="' + chore.id + '"' +
+        ' data-focus-id="remove-chore-' + chore.id + '">Remove</button></div>';
+    }
+    return html + '</div>';
+  }
+
+  function validPoints(value) {
+    var text = String(value).replace(/^\s+|\s+$/g, '');
+    if (!/^[0-9]+$/.test(text)) return null;
+    var n = parseInt(text, 10);
+    if (n < 1 || n > 100) return null;
+    return n;
+  }
+
+  function wireChoreManage() {
+    var inputs = dialogExtra.getElementsByTagName('input');
+    var i;
+    for (i = 0; i < inputs.length; i++) {
+      (function (input) {
+        input.onkeydown = function (e) {
+          var code = e.keyCode || e.which;
+          if (code === 13 || e.key === 'Enter') {
+            if (e.preventDefault) e.preventDefault();
+            input.blur(); /* fires onchange, saving the new points */
+          }
+        };
+        input.onchange = function () {
+          var id = input.getAttribute('data-chore-points-id');
+          var points = validPoints(input.value);
+          var chore = findChore(id);
+          if (!chore) return;
+          if (points === null) {
+            dialogError.innerHTML = 'Points must be a whole number from 1 to 100.';
+            input.value = chore.points;
+            return;
+          }
+          requireUnlock(function () {
+            chore.points = points;
+            save();
+            render(false);
+            dialogError.innerHTML = '';
+            setStatus('<b>' + esc(chore.name) + '</b> is now worth ' + points + ' pts.');
+          });
+        };
+      })(inputs[i]);
+    }
+    var buttons = dialogExtra.getElementsByTagName('button');
+    for (i = 0; i < buttons.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          requireUnlock(function () {
+            var id = btn.getAttribute('data-remove-chore-id');
+            var removed = findChore(id);
+            var j;
+            for (j = 0; j < state.chores.length; j++) {
+              if (state.chores[j].id === id) { state.chores.splice(j, 1); break; }
+            }
+            save();
+            render(false);
+            if (removed) setStatus('Removed chore <b>' + esc(removed.name) + '</b>.');
+            openChoreDialog(true);
+          });
+        };
+      })(buttons[i]);
+    }
+  }
+
+  function openChoreDialog(keepOpen) {
+    dialogMode = 'chore';
+    if (!keepOpen && document.activeElement && document.activeElement.getAttribute) {
+      lastFocusId = document.activeElement.getAttribute('data-focus-id');
+    }
+    dialogError.innerHTML = '';
+    dialogTitle.innerHTML = 'Manage chores';
+    dialogSaveBtn.innerHTML = 'Add chore';
+    dialogCancelBtn.innerHTML = 'Done';
+    dialogText.innerHTML = 'Add a chore and what it is worth. On the board, pick a kid, ' +
+      'then tap the chore to award its points — or switch to Penalize chores to take them away.';
+    dialogFields.innerHTML =
+      '<label for="fieldChoreName">Chore name</label>' +
+      '<input id="fieldChoreName" data-focus-id="field-chore-name" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Make the bed" />' +
+      '<label for="fieldChorePoints">Points</label>' +
+      '<input id="fieldChorePoints" data-focus-id="field-chore-points" type="number" min="1" max="100" step="1" value="5" />';
+    dialogExtra.innerHTML = choreListHtml();
+    wireChoreManage();
+    overlay.className = 'open';
+    var field = document.getElementById('fieldChoreName');
     if (field) field.focus();
   }
 
@@ -1185,13 +1737,44 @@
     focusFirst();
   }
 
-  document.getElementById('dialogCancel').onclick = closeDialog;
+  dialogCancelBtn.onclick = closeDialog;
   overlay.onclick = function (e) {
     if (e.target === overlay) closeDialog();
   };
 
   dialogForm.onsubmit = function (e) {
     if (e.preventDefault) e.preventDefault();
+    if (dialogMode === 'chore') {
+      var choreNameEl = document.getElementById('fieldChoreName');
+      var chorePointsEl = document.getElementById('fieldChorePoints');
+      var choreName = choreNameEl ? choreNameEl.value.replace(/^\s+|\s+$/g, '') : '';
+      var chorePoints = chorePointsEl ? validPoints(chorePointsEl.value) : null;
+      if (!choreName) {
+        dialogError.innerHTML = 'Type a chore name first.';
+        if (choreNameEl) choreNameEl.focus();
+        return false;
+      }
+      if (chorePoints === null) {
+        dialogError.innerHTML = 'Points must be a whole number from 1 to 100.';
+        if (chorePointsEl) chorePointsEl.focus();
+        return false;
+      }
+      var applyChore = function () {
+        state.chores.push({ id: makeId(), name: choreName, points: chorePoints });
+        save();
+        render(false);
+        setStatus('Added chore <b>' + esc(choreName) + '</b> — ' + chorePoints + ' pts.');
+        openChoreDialog(true);
+      };
+      if (!isUnlocked()) {
+        closeDialog();
+        requireUnlock(applyChore);
+      } else {
+        touchUnlock();
+        applyChore();
+      }
+      return false;
+    }
     var nameEl = document.getElementById('fieldName');
     var name = nameEl ? nameEl.value.replace(/^\s+|\s+$/g, '') : '';
     if (!name) {
@@ -1210,7 +1793,7 @@
       state.selectedId = kid.id;
       save();
       render(false);
-      setStatus('<b>' + esc(kid.name) + '</b> is on the board — tap +1 to +5 to award points.');
+      setStatus('<b>' + esc(kid.name) + '</b> is on the board — tap a chore, or +1 to +5.');
       closeDialog();
       var kidBtn = document.querySelectorAll('[data-focus-id="kid-' + kid.id + '"]')[0];
       if (kidBtn) kidBtn.focus();
@@ -1227,6 +1810,10 @@
 
   document.getElementById('addKidBtn').onclick = function () {
     requireUnlock(function () { openDialog(); });
+  };
+
+  document.getElementById('manageChoresBtn').onclick = function () {
+    requireUnlock(function () { openChoreDialog(); });
   };
 
   /* ---------- Parent PIN lock ---------- */
@@ -1463,7 +2050,7 @@
   /* ---------- Remote / keyboard navigation ---------- */
   function focusableElements() {
     var root = pinMode ? pinOverlay : (dialogMode ? overlay : document);
-    var nodes = root.querySelectorAll('button, input');
+    var nodes = root.querySelectorAll('button, input, .panel-list');
     var result = [];
     var i, el, rect;
     for (i = 0; i < nodes.length; i++) {
@@ -1477,6 +2064,7 @@
   }
 
   function focusFirst() {
+    if (currentView === 'history') { navHistoryBtn.focus(); return; }
     var kid = selectedKid();
     var target = null;
     if (kid) target = document.querySelectorAll('[data-focus-id="kid-' + kid.id + '"]')[0];
@@ -1562,6 +2150,12 @@
     var inInput = active && active.tagName === 'INPUT';
     if (inInput && (direction === 'left' || direction === 'right')) return; /* let caret move */
     if (e.preventDefault) e.preventDefault();
+    /* A focused history panel scrolls with up/down; left/right moves on. */
+    if (active && active.className && (' ' + active.className + ' ').indexOf(' panel-list ') >= 0 &&
+        (direction === 'up' || direction === 'down')) {
+      active.scrollTop += direction === 'down' ? 140 : -140;
+      return;
+    }
     moveFocus(direction);
   };
 
@@ -1572,17 +2166,18 @@
   finalizeWinners();
   save();
   render(false);
+  /* Land on the standings, read-only: no PIN prompt just to look.
+     A parent presses Set PIN / Unlock when they want to change things. */
   if (!state.pinHash) {
-    setStatus('Set a parent PIN so only a parent can award points.');
+    setStatus('Anyone can check the standings and History. A parent presses <b>Set PIN</b> so only they can change points.');
   } else if (state.kids.length === 0) {
     setStatus('Locked — press <b>Unlock</b>, enter the parent PIN, then add a kid.');
   } else if (selectedKid()) {
-    setStatus('Locked. <b>' + esc(selectedKid().name) + '</b> selected — tap +1 to +5 and enter the parent PIN to award points.');
+    setStatus('Locked. <b>' + esc(selectedKid().name) + '</b> selected — standings and History are open to look; a parent enters the PIN to change points.');
   } else {
-    setStatus('Locked — pick a kid, tap +1 to +5, and enter the parent PIN.');
+    setStatus('Locked — standings and History are open to look; a parent enters the PIN to change points.');
   }
   focusFirst();
-  if (!state.pinHash) openPin('set', null);
 
   /* Day/month rollover while the board stays open on the TV */
   var lastSeenDay = todayKey();
@@ -1595,7 +2190,7 @@
     save();
     render(true);
     if (newMonth) {
-      setStatus('New month — standings start at 0. Last month\'s winner is in Past winners.');
+      setStatus('New month — standings start at 0. Last month\'s final standings are in History.');
     } else {
       setStatus('New day — today\'s scores start at 0.');
     }
