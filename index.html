@@ -543,15 +543,124 @@
     font-size: 17px;
     font-weight: bold;
   }
+  /* Backup dialog */
+  .backup-dialog { max-width: 700px; }
+  .backup-tabs {
+    display: -webkit-flex;
+    display: flex;
+    margin-bottom: 14px;
+  }
+  .backup-tab {
+    -webkit-flex: 1;
+    flex: 1;
+    min-height: 52px;
+    margin-right: 10px;
+    background: #1d2a4d;
+    color: #b9c7ea;
+    border: 3px solid #3a4f8a;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  .backup-tab:last-child { margin-right: 0; }
+  .backup-tab.active {
+    background: #ffd23f;
+    border-color: #ffd23f;
+    color: #3d2e00;
+  }
+  .dialog textarea {
+    width: 100%;
+    height: 128px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 15px;
+    line-height: 1.45;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #3a4f8a;
+    background: #0d1428;
+    color: #ffffff;
+    word-break: break-all;
+    resize: vertical;
+  }
+  .dialog textarea:focus {
+    outline: 4px solid #ffd23f;
+    outline-offset: 2px;
+  }
+  .backup-summary {
+    background: #24335c;
+    border: 2px solid #33477c;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #dbe4ff;
+    margin-bottom: 14px;
+  }
+  .backup-summary b { color: #ffd23f; }
+  .backup-warn {
+    background: #3d2e00;
+    border: 2px solid #8a6d1a;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: #ffe9a8;
+    margin: 14px 0 0;
+  }
+  .backup-actions {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .backup-actions button {
+    -webkit-flex: 1;
+    flex: 1;
+    min-width: 180px;
+    min-height: 56px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid #3a4f8a;
+    background: #1d2a4d;
+    color: #f4f6ff;
+    margin: 0 10px 10px 0;
+    padding: 10px 14px;
+  }
+  .backup-actions button:last-child { margin-right: 0; }
+  .backup-actions .save {
+    background: #ffd23f;
+    border-color: #ffd23f;
+    color: #3d2e00;
+  }
+  .backup-actions .danger {
+    background: #ff9db1;
+    border-color: #ff9db1;
+    color: #3d0a16;
+  }
+  .backup-close {
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    margin-top: 6px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: bold;
+    border: 2px solid #3a4f8a;
+    background: transparent;
+    color: #b9c7ea;
+  }
+  .backup-status { font-size: 17px; color: #7bf1a8; min-height: 24px; margin-top: 4px; }
   /* Dialog */
-  #overlay, #pinOverlay {
+  #overlay, #pinOverlay, #backupOverlay {
     display: none;
     position: fixed;
     left: 0; top: 0; right: 0; bottom: 0;
     background: rgba(5, 9, 22, 0.82);
     z-index: 50;
   }
-  #overlay.open, #pinOverlay.open { display: block; }
+  #overlay.open, #pinOverlay.open, #backupOverlay.open { display: block; }
   .dialog {
     background: #1b2747;
     border: 3px solid #3a4f8a;
@@ -848,11 +957,12 @@
     <button type="button" id="undoBtn" data-focus-id="undo">Undo last</button>
     <button type="button" id="addKidBtn" class="primary" data-focus-id="add-kid">+ Add kid</button>
     <button type="button" id="manageChoresBtn" data-focus-id="manage-chores">Manage chores</button>
+    <button type="button" id="backupBtn" data-focus-id="backup">Backup</button>
     <button type="button" id="lockBtn" class="primary" data-focus-id="lock">Set PIN</button>
     <button type="button" id="changePinBtn" data-focus-id="change-pin" style="display:none">Change PIN</button>
     <p id="status" aria-live="polite"></p>
   </div>
-  <p class="hint">Anyone can look: Standings and History never need the PIN. Remote: arrow keys move, OK selects, Back closes a dialog. Only a parent with the PIN can change points, kids, or chores; the board locks after 5 minutes without changes.</p>
+  <p class="hint">Anyone can look: Standings and History never need the PIN. Remote: arrow keys move, OK selects, Back closes a dialog. Only a parent with the PIN can change points, kids, or chores, or use Backup; the board locks after 5 minutes without changes.</p>
 </div>
 
 <div id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
@@ -868,6 +978,50 @@
       </div>
     </form>
     <div id="dialogExtra"></div>
+  </div>
+</div>
+
+<div id="backupOverlay" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+  <div class="dialog backup-dialog">
+    <h2 id="backupTitle">Backup &amp; restore</h2>
+    <p>Save a copy of the whole board &mdash; kids, chores, daily scores, monthly history, past winners, and the parent PIN (stored scrambled, never as the digits). Restore brings it all back, on this TV or a new one.</p>
+    <div class="backup-tabs" role="group" aria-label="Backup or restore">
+      <button type="button" class="backup-tab active" id="backupTabExport" data-focus-id="backup-tab-export" aria-pressed="true">Export backup</button>
+      <button type="button" class="backup-tab" id="backupTabImport" data-focus-id="backup-tab-import" aria-pressed="false">Restore backup</button>
+    </div>
+
+    <div id="backupExportSection">
+      <div class="backup-summary" id="exportSummary"></div>
+      <label for="exportCode">Your backup code</label>
+      <textarea id="exportCode" data-focus-id="export-code" readonly="readonly" rows="6" aria-label="Backup code"></textarea>
+      <div class="backup-actions">
+        <button type="button" class="save" id="copyBackupBtn" data-focus-id="copy-backup">Copy code</button>
+        <button type="button" id="downloadBackupBtn" data-focus-id="download-backup">Download file</button>
+      </div>
+      <div class="backup-status" id="exportStatus" aria-live="polite"></div>
+      <p class="backup-warn">Keep this code private: anyone who has it can restore your board, including its PIN. Save it somewhere safe, like a note on your phone or an email to yourself.</p>
+    </div>
+
+    <div id="backupImportSection" style="display:none">
+      <label for="importCode">Paste a backup code</label>
+      <textarea id="importCode" data-focus-id="import-code" rows="6" placeholder="CHORE-BACKUP-v1.&hellip;" aria-label="Paste backup code"></textarea>
+      <div class="backup-actions">
+        <button type="button" id="chooseBackupFileBtn" data-focus-id="choose-backup-file">Choose backup file</button>
+        <button type="button" class="save" id="checkBackupBtn" data-focus-id="check-backup">Check backup</button>
+      </div>
+      <input type="file" id="backupFile" accept=".txt,.json,text/plain,application/json" style="display:none" aria-hidden="true" tabindex="-1" />
+      <div class="error" id="importError" aria-live="polite"></div>
+      <div id="importPreview" style="display:none">
+        <div class="backup-summary" id="importSummary"></div>
+        <p class="backup-warn">Restoring replaces everything currently on this board &mdash; kids, chores, scores, history, and the parent PIN. There is no undo. The board locks afterwards, so you will need the PIN from the backup to make changes.</p>
+        <div class="backup-actions">
+          <button type="button" class="danger" id="confirmRestoreBtn" data-focus-id="confirm-restore">Replace board with this backup</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="backup-close" id="backupCloseBtn" data-focus-id="backup-close">Close</button>
+    <p class="hint" style="margin-top:10px">Remote: arrow keys move between controls, OK selects, Back closes this dialog.</p>
   </div>
 </div>
 
@@ -1820,6 +1974,407 @@
     requireUnlock(function () { openChoreDialog(); });
   };
 
+  /* ---------- Backup export / import (PIN-gated) ---------- */
+  var BACKUP_PREFIX = 'CHORE-BACKUP-v1';
+  var backupOverlay = document.getElementById('backupOverlay');
+  var backupTabExport = document.getElementById('backupTabExport');
+  var backupTabImport = document.getElementById('backupTabImport');
+  var backupExportSection = document.getElementById('backupExportSection');
+  var backupImportSection = document.getElementById('backupImportSection');
+  var exportSummaryEl = document.getElementById('exportSummary');
+  var exportCodeEl = document.getElementById('exportCode');
+  var exportStatusEl = document.getElementById('exportStatus');
+  var importCodeEl = document.getElementById('importCode');
+  var importErrorEl = document.getElementById('importError');
+  var importPreviewEl = document.getElementById('importPreview');
+  var importSummaryEl = document.getElementById('importSummary');
+  var backupFileEl = document.getElementById('backupFile');
+  var backupOpen = false;
+  var backupLastFocusId = null;
+  var currentExportCode = '';
+  var pendingImport = null; /* { state, exportedAt } after a successful check */
+
+  function backupChecksum(text) {
+    var h = 5381;
+    var i;
+    for (i = 0; i < text.length; i++) {
+      h = (((h << 5) + h) ^ text.charCodeAt(i)) >>> 0;
+    }
+    var hex = h.toString(16);
+    while (hex.length < 8) hex = '0' + hex;
+    return hex;
+  }
+
+  function encodeBackup(payload) {
+    var json = JSON.stringify(payload);
+    var b64 = window.btoa(unescape(encodeURIComponent(json)));
+    b64 = b64.replace(/\+/g, '-').replace(/\//g, '_');
+    return BACKUP_PREFIX + '.' + b64 + '.' + backupChecksum(b64);
+  }
+
+  function formatExported(iso) {
+    if (!iso) return 'an unknown date';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return 'an unknown date';
+    return formatDay(dateKey(d)) + ' at ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function backupSummaryHtml(st, exportedAt) {
+    var months = {};
+    var days = 0;
+    var dayKey, month;
+    for (dayKey in st.daily) {
+      if (!st.daily.hasOwnProperty(dayKey)) continue;
+      days += 1;
+      months[monthKeyOf(dayKey)] = true;
+    }
+    var monthKeys = [];
+    for (month in months) {
+      if (months.hasOwnProperty(month)) monthKeys.push(month);
+    }
+    monthKeys.sort();
+    var names = [];
+    var i;
+    for (i = 0; i < st.kids.length; i++) names.push(esc(st.kids[i].name));
+    var html = 'Exported <b>' + esc(formatExported(exportedAt)) + '</b><br />' +
+      '<b>' + st.kids.length + '</b> ' + (st.kids.length === 1 ? 'kid' : 'kids') +
+      (names.length ? ' (' + names.join(', ') + ')' : '') +
+      ' &middot; <b>' + st.chores.length + '</b> ' +
+      (st.chores.length === 1 ? 'chore' : 'chores') + '<br />' +
+      '<b>' + monthKeys.length + '</b> ' +
+      (monthKeys.length === 1 ? 'month' : 'months') + ' of history' +
+      (monthKeys.length ? ' (' + monthLabel(monthKeys[0]) +
+        (monthKeys.length > 1 ? ' &ndash; ' + monthLabel(monthKeys[monthKeys.length - 1]) : '') + ')' : '') +
+      ' &middot; <b>' + days + '</b> ' + (days === 1 ? 'day' : 'days') + ' scored' +
+      ' &middot; <b>' + st.winners.length + '</b> past ' +
+      (st.winners.length === 1 ? 'winner' : 'winners') +
+      '<br />Parent PIN: <b>' + (st.pinHash ? 'included (scrambled)' : 'none set') + '</b>';
+    return html;
+  }
+
+  function refreshExport() {
+    var exportedAt = new Date().toISOString();
+    var snapshot = JSON.parse(JSON.stringify(state));
+    currentExportCode = encodeBackup({
+      app: 'chore-scoreboard',
+      backupVersion: 1,
+      exportedAt: exportedAt,
+      state: snapshot
+    });
+    exportCodeEl.value = currentExportCode;
+    exportSummaryEl.innerHTML = backupSummaryHtml(snapshot, exportedAt);
+    exportStatusEl.innerHTML = '';
+  }
+
+  function showBackupTab(which) {
+    var isExport = which === 'export';
+    backupExportSection.style.display = isExport ? '' : 'none';
+    backupImportSection.style.display = isExport ? 'none' : '';
+    backupTabExport.className = 'backup-tab' + (isExport ? ' active' : '');
+    backupTabExport.setAttribute('aria-pressed', isExport ? 'true' : 'false');
+    backupTabImport.className = 'backup-tab' + (isExport ? '' : ' active');
+    backupTabImport.setAttribute('aria-pressed', isExport ? 'false' : 'true');
+    if (isExport) refreshExport();
+  }
+
+  function openBackup() {
+    if (document.activeElement && document.activeElement.getAttribute) {
+      backupLastFocusId = document.activeElement.getAttribute('data-focus-id');
+    }
+    pendingImport = null;
+    importErrorEl.innerHTML = '';
+    importPreviewEl.style.display = 'none';
+    backupOpen = true;
+    backupOverlay.className = 'open';
+    showBackupTab('export');
+    backupTabExport.focus();
+  }
+
+  function closeBackup() {
+    backupOpen = false;
+    backupOverlay.className = '';
+    if (backupLastFocusId) {
+      var els = document.querySelectorAll('[data-focus-id="' + backupLastFocusId + '"]');
+      if (els.length > 0 && !els[0].disabled && els[0].getBoundingClientRect().width > 0) {
+        els[0].focus();
+        return;
+      }
+    }
+    focusFirst();
+  }
+
+  document.getElementById('backupBtn').onclick = function () {
+    requireUnlock(openBackup);
+  };
+  backupTabExport.onclick = function () {
+    if (isUnlocked()) touchUnlock();
+    showBackupTab('export');
+  };
+  backupTabImport.onclick = function () {
+    if (isUnlocked()) touchUnlock();
+    showBackupTab('import');
+  };
+  document.getElementById('backupCloseBtn').onclick = closeBackup;
+  backupOverlay.onclick = function (e) {
+    if (e.target === backupOverlay) closeBackup();
+  };
+
+  document.getElementById('copyBackupBtn').onclick = function () {
+    if (isUnlocked()) touchUnlock();
+    var done = function () {
+      exportStatusEl.innerHTML = 'Copied — paste it somewhere safe.';
+    };
+    var fallback = function () {
+      exportCodeEl.focus();
+      exportCodeEl.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      if (copied) {
+        done();
+        document.getElementById('copyBackupBtn').focus();
+      } else {
+        exportStatusEl.innerHTML = 'Code selected — copy it with your keyboard or remote menu.';
+      }
+    };
+    if (window.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        var promise = navigator.clipboard.writeText(currentExportCode);
+        if (promise && promise.then) {
+          promise.then(done, fallback);
+        } else {
+          done();
+        }
+      } catch (e) {
+        fallback();
+      }
+    } else {
+      fallback();
+    }
+  };
+
+  document.getElementById('downloadBackupBtn').onclick = function () {
+    if (isUnlocked()) touchUnlock();
+    try {
+      var blob = new Blob([currentExportCode + '\n'], { type: 'text/plain' });
+      var url = window.URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'chore-scoreboard-backup-' + todayKey() + '.txt';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { window.URL.revokeObjectURL(url); }, 2000);
+      exportStatusEl.innerHTML = 'Download started — keep the file somewhere safe.';
+    } catch (e) {
+      exportStatusEl.innerHTML = 'Download is not available here — use Copy code instead.';
+    }
+  };
+
+  function isPlainObject(value) {
+    return !!value && typeof value === 'object' &&
+      Object.prototype.toString.call(value) === '[object Object]';
+  }
+
+  /* Returns an error message, or null when the state is well-formed. */
+  function validateBackupState(s) {
+    var i, key;
+    if (!isPlainObject(s)) return 'That backup has no board data in it.';
+    if (!Array.isArray(s.kids)) return 'That backup is missing its kids list.';
+    for (i = 0; i < s.kids.length; i++) {
+      if (!isPlainObject(s.kids[i]) ||
+          typeof s.kids[i].id !== 'string' || !s.kids[i].id ||
+          typeof s.kids[i].name !== 'string' || !s.kids[i].name) {
+        return 'That backup has a damaged kids list.';
+      }
+    }
+    if (s.chores !== undefined && !Array.isArray(s.chores)) {
+      return 'That backup has a damaged chore list.';
+    }
+    if (!isPlainObject(s.daily)) return 'That backup is missing its daily scores.';
+    for (key in s.daily) {
+      if (!s.daily.hasOwnProperty(key)) continue;
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(key) || !isPlainObject(s.daily[key])) {
+        return 'That backup has damaged daily scores.';
+      }
+      var kidId;
+      for (kidId in s.daily[key]) {
+        if (!s.daily[key].hasOwnProperty(kidId)) continue;
+        if (typeof s.daily[key][kidId] !== 'number' || !isFinite(s.daily[key][kidId])) {
+          return 'That backup has damaged daily scores.';
+        }
+      }
+    }
+    if (s.winners !== undefined) {
+      if (!Array.isArray(s.winners)) return 'That backup has damaged past winners.';
+      for (i = 0; i < s.winners.length; i++) {
+        if (!isPlainObject(s.winners[i]) ||
+            typeof s.winners[i].month !== 'string' ||
+            !/^[0-9]{4}-[0-9]{2}$/.test(s.winners[i].month) ||
+            typeof s.winners[i].name !== 'string' ||
+            typeof s.winners[i].points !== 'number' || !isFinite(s.winners[i].points)) {
+          return 'That backup has damaged past winners.';
+        }
+      }
+    }
+    if (s.log !== undefined && !Array.isArray(s.log)) {
+      return 'That backup has a damaged awards log.';
+    }
+    if (s.history !== undefined && !Array.isArray(s.history)) {
+      return 'That backup has damaged undo history.';
+    }
+    if (s.kidNames !== undefined && !isPlainObject(s.kidNames)) {
+      return 'That backup has damaged kid names.';
+    }
+    if (s.pinHash !== undefined && s.pinHash !== null && typeof s.pinHash !== 'string') {
+      return 'That backup has a damaged parent PIN.';
+    }
+    if (s.selectedId !== undefined && s.selectedId !== null &&
+        typeof s.selectedId !== 'string') {
+      return 'That backup is damaged.';
+    }
+    return null;
+  }
+
+  /* Parses a pasted code (or a downloaded file's contents, or raw JSON).
+     Returns { state, exportedAt } or { error }. Never touches the board. */
+  function parseBackup(text) {
+    var trimmed = String(text || '').replace(/^\s+|\s+$/g, '');
+    if (!trimmed) return { error: 'Paste a backup code first, or choose a backup file.' };
+    var payload = null;
+    if (trimmed.charAt(0) === '{') {
+      try { payload = JSON.parse(trimmed); } catch (e) { payload = null; }
+      if (!payload) return { error: 'That does not look like a Chore Scoreboard backup.' };
+    } else {
+      var compact = trimmed.replace(/\s+/g, '');
+      var match = compact.match(/CHORE-BACKUP-v1\.([A-Za-z0-9\-_+\/=]+)\.([0-9a-fA-F]{8})/);
+      if (!match) {
+        return { error: 'That does not look like a Chore Scoreboard backup code. Check that the whole code was copied, starting with ' + BACKUP_PREFIX + '.' };
+      }
+      var b64 = match[1];
+      if (backupChecksum(b64) !== match[2].toLowerCase()) {
+        return { error: 'That backup code is damaged or incomplete — its checksum does not match. Copy the whole code again and retry. Nothing was changed.' };
+      }
+      var json;
+      try {
+        var standard = b64.replace(/-/g, '+').replace(/_/g, '/');
+        while (standard.length % 4) standard += '=';
+        json = decodeURIComponent(escape(window.atob(standard)));
+        payload = JSON.parse(json);
+      } catch (e) {
+        return { error: 'That backup code could not be read. Copy the whole code again and retry. Nothing was changed.' };
+      }
+    }
+    if (!isPlainObject(payload) || payload.app !== 'chore-scoreboard') {
+      return { error: 'That is not a Chore Scoreboard backup. Nothing was changed.' };
+    }
+    if (payload.backupVersion !== 1) {
+      return { error: 'That backup was made by a different version of the board and cannot be restored here. Nothing was changed.' };
+    }
+    var problem = validateBackupState(payload.state);
+    if (problem) return { error: problem + ' Nothing was changed.' };
+    var restored = normalizeState(JSON.parse(JSON.stringify(payload.state)));
+    var i;
+    for (i = 0; i < restored.kids.length; i++) {
+      if (!restored.kids[i].color) {
+        restored.kids[i].color = COLORS[i % COLORS.length];
+      }
+    }
+    var selectedOk = false;
+    for (i = 0; i < restored.kids.length; i++) {
+      if (restored.kids[i].id === restored.selectedId) selectedOk = true;
+    }
+    if (!selectedOk) {
+      restored.selectedId = restored.kids.length > 0 ? restored.kids[0].id : null;
+    }
+    return { state: restored, exportedAt: payload.exportedAt || null };
+  }
+
+  function clearImportPreview() {
+    pendingImport = null;
+    importPreviewEl.style.display = 'none';
+  }
+
+  importCodeEl.oninput = function () {
+    clearImportPreview();
+    importErrorEl.innerHTML = '';
+  };
+  importCodeEl.onchange = importCodeEl.oninput;
+
+  function checkBackup() {
+    if (isUnlocked()) touchUnlock();
+    var result = parseBackup(importCodeEl.value);
+    if (result.error) {
+      clearImportPreview();
+      importErrorEl.innerHTML = esc(result.error);
+      return;
+    }
+    pendingImport = result;
+    importErrorEl.innerHTML = '';
+    importSummaryEl.innerHTML = '<b>Ready to restore</b><br />' +
+      backupSummaryHtml(result.state, result.exportedAt);
+    importPreviewEl.style.display = '';
+    document.getElementById('confirmRestoreBtn').focus();
+  }
+  document.getElementById('checkBackupBtn').onclick = checkBackup;
+
+  document.getElementById('chooseBackupFileBtn').onclick = function () {
+    if (isUnlocked()) touchUnlock();
+    backupFileEl.click();
+  };
+  backupFileEl.onchange = function () {
+    var file = backupFileEl.files && backupFileEl.files[0];
+    try { backupFileEl.value = ''; } catch (e) { /* older browsers */ }
+    if (!file) return;
+    if (!window.FileReader) {
+      importErrorEl.innerHTML = 'File reading is not available here — paste the backup code instead.';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      importCodeEl.value = String(reader.result || '');
+      checkBackup();
+    };
+    reader.onerror = function () {
+      clearImportPreview();
+      importErrorEl.innerHTML = 'That file could not be read. Nothing was changed.';
+    };
+    reader.readAsText(file);
+  };
+
+  function applyRestore() {
+    if (!pendingImport) return;
+    state = pendingImport.state;
+    pendingImport = null;
+    importCodeEl.value = '';
+    finalizeWinners();
+    save();
+    currentView = 'home';
+    homeViewEl.style.display = '';
+    historyViewEl.className = '';
+    choreMode = 'award';
+    render(false);
+    closeBackup();
+    lockNow(false); /* the restored PIN hash takes effect immediately */
+    if (state.pinHash) {
+      setStatus('Backup restored — board locked. Enter the parent PIN from the backup to make changes.');
+      lockBtn.focus();
+    } else {
+      setStatus('Backup restored. No PIN in that backup — a parent presses <b>Set PIN</b> so only they can change points.');
+      lockBtn.focus();
+    }
+  }
+
+  document.getElementById('confirmRestoreBtn').onclick = function () {
+    if (!pendingImport) return;
+    if (state.pinHash && !isUnlocked()) {
+      /* The 5-minute unlock ran out while the dialog was open. */
+      closeBackup();
+      requireUnlock(applyRestore);
+      return;
+    }
+    applyRestore();
+  };
+
   /* ---------- Parent PIN lock ---------- */
   var UNLOCK_MS = 5 * 60 * 1000;
   var unlockedUntil = 0;
@@ -2053,8 +2608,9 @@
 
   /* ---------- Remote / keyboard navigation ---------- */
   function focusableElements() {
-    var root = pinMode ? pinOverlay : (dialogMode ? overlay : document);
-    var nodes = root.querySelectorAll('button, input, .panel-list');
+    var root = pinMode ? pinOverlay :
+      (dialogMode ? overlay : (backupOpen ? backupOverlay : document));
+    var nodes = root.querySelectorAll('button, input, textarea, .panel-list');
     var result = [];
     var i, el, rect;
     for (i = 0; i < nodes.length; i++) {
@@ -2125,6 +2681,9 @@
       } else if (dialogMode) {
         if (e.preventDefault) e.preventDefault();
         closeDialog();
+      } else if (backupOpen) {
+        if (e.preventDefault) e.preventDefault();
+        closeBackup();
       }
       return;
     }
@@ -2151,8 +2710,10 @@
     else if (code === 40 || key === 'ArrowDown') direction = 'down';
     if (!direction) return;
     var active = document.activeElement;
-    var inInput = active && active.tagName === 'INPUT';
+    var inInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
     if (inInput && (direction === 'left' || direction === 'right')) return; /* let caret move */
+    /* In a backup text area, up/down move focus to the next control
+       (Back closes the dialog), so the remote is never trapped. */
     if (e.preventDefault) e.preventDefault();
     /* A focused history panel scrolls with up/down; left/right moves on. */
     if (active && active.className && (' ' + active.className + ' ').indexOf(' panel-list ') >= 0 &&
